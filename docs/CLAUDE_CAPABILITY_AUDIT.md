@@ -139,7 +139,7 @@
 
 ## 9. Current limitations and missing capabilities
 
-1. **No confirmed home for the work.** There is no learning-project repo and no push access (F1).
+1. ~~No confirmed home for the work.~~ Resolved by D1: `smartger-demo`, with push access. There is still no separate "learning system" codebase (F1).
 2. **No durable memory** between sessions (F2), and no decision log or session journal.
 3. **Outdated project instructions** (F3). There is also a language mismatch: CLAUDE.md asks for simple Mongolian for a non-programmer, while this initiative is written in technical English.
 4. **Unrestricted high-risk MCP** (Supabase) (F4).
