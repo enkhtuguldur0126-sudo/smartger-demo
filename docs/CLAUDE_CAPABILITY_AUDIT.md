@@ -1,6 +1,8 @@
 # Claude Code Capability Audit — Smartger
 
 - **Stage:** 1 of 3 (audit only, nothing configured)
+- **Autonomy level:** B, semi-autonomous AI developer (decided 2026-12-16)
+- **Re-verified:** 2026-12-16, later in the session (connectors re-listed; no `.claude/`, `.mcp.json`, user agents or settings exist; Postgres still stopped)
 - **Date:** 2026-12-16
 - **Method:** Every item below was checked in the live session (shell commands, config files, MCP and connector listings). Anything marked *not verified* was not tested.
 - **Scope:** Claude Code's own working environment. This is not about the Smartger AI Continuous Learning System application.
@@ -68,10 +70,10 @@
 | GitHub MCP server | **Not configured** | GitHub access goes through the session git proxy plus `add_repo` |
 | Local Postgres MCP | **Not configured** | |
 | Docs/research MCP (e.g. Context7) | **Not configured** | `web-fetch` agent, `WebSearch` and Supabase `search_docs` are available |
-| **Vercel** | Loaded later in the session (was "connect_incomplete" at first check) | 200+ tools, including **billing and paid actions** (`buy_domain`, `buy_credits`, `create_or_transfer_domain`, `upsert_ai_gateway_budget`), deployments/rollbacks, env vars, firewall, DNS. Smartger deploys to GitHub Pages, so it is **not needed**. |
-| **ElevenLabs** | Loaded later in the session | Voice-agent tools. Generations **spend credits**. `agents_outbound_call` / `submit_batch_call` place phone calls. **Not needed.** |
-| **Slack** | Loaded later in the session | Can send messages, create channels and canvases. **Not needed** for engineering. Outward-facing. |
-| **Higgsfield AI** | Loaded later in the session | Read-only (balance, workspaces, models). Not needed. |
+| **Vercel** | Connected (re-verified) | 200+ tools, including **billing and paid actions** (`buy_domain`, `buy_credits`, `create_or_transfer_domain`, `upsert_ai_gateway_budget`), deployments/rollbacks, env vars, firewall, DNS. Smartger deploys to GitHub Pages, so it is **not needed**. |
+| **ElevenLabs** | Connected (re-verified). A second entry, "Elevenlabs MCP", is installed but not connected. | Voice-agent tools. Generations **spend credits**. `agents_outbound_call` / `submit_batch_call` place phone calls. **Not needed.** |
+| **Slack** | Connected (re-verified) | Can send messages, create channels and canvases. **Not needed** for engineering. Outward-facing. |
+| **Higgsfield AI** | Connected (re-verified) | Read-only (balance, workspaces, models). Not needed. |
 | Not connected: Gmail, Calendar, Drive, Docs, Sheets, Slides | Installed but not connected | Not needed |
 | Project `.mcp.json` | **Absent** | |
 
@@ -136,6 +138,49 @@
 | Persistent working-state file | **None** |
 
 **Risk:** After compaction, task state, decisions and open questions survive only in the auto-summary. Nothing writes them to disk, and the container itself is ephemeral.
+
+## 8a. Debugging and code-review capabilities (verified)
+
+| Capability | Status |
+|---|---|
+| Built-in `/code-review` skill (correctness bugs, levels low–max, `--fix`, `--comment`) | Available |
+| Built-in `/security-review` skill (pending branch changes) | Available |
+| Built-in `/simplify` (quality cleanups) | Available |
+| `run` skill: launch the app and observe a change | Available. App not yet run this session (`node_modules` absent). |
+| Headless Chromium + Playwright (pre-installed) for UI verification and screenshots | Available, not exercised |
+| Independent reviewer subagent | **Absent.** Only general-purpose agents, which can edit. |
+| Debugging toolchain: node inspector, pytest, psql | Present; Postgres server stopped |
+| Repo-level test harness: unit, e2e, lint, typecheck | **Absent** (F5) |
+| Error/log sources: Supabase `query_logs` and `get_advisors` via MCP | Available (read-only use allowed under D4) |
+
+## 8b. Security and permission risks (consolidated)
+
+| # | Risk | Likelihood | Impact | Current control | Proposed control |
+|---|---|---|---|---|---|
+| R1 | Agent runs write or destructive SQL on the **production** Supabase DB via MCP | Medium | **Critical** | None at project level | Deny destructive tools; `ask` for `execute_sql`/`apply_migration` (D4); guard hook |
+| R2 | Paid action via Vercel (`buy_domain`, `buy_credits`), ElevenLabs (credits, outbound calls) or Supabase (`create_project`) | Low–Medium | High (money) | None | Project-level deny for Vercel, ElevenLabs, Slack, Higgsfield (D5); Supabase billing tools denied |
+| R3 | Outward-facing message (Slack post, outbound call) triggered by prompt injection in fetched content | Low | High (reputation) | Auto-mode classifier only | Deny Slack/ElevenLabs (D5); untrusted-content rule |
+| R4 | Secret leakage (reading `.env`, printing tokens, committing keys) | Low | High | Harness denies only its own internals | Deny rules + `guard-files` + `guard-bash` + pre-commit secret grep |
+| R5 | Unreviewed commit/push to the remote (autonomy B requires approval) | Medium | Medium | Managed Stop hook *encourages* pushing | `ask` permission on `git commit` and `git push`; workflow rule states approval needed |
+| R6 | Agent edits its own controls (`.claude/settings.json`, hooks) | Low | High | None | `guard-files` blocks; changes only by user-approved proposal |
+| R7 | Outdated instructions cause wrong behaviour (F3) | High | Medium | — | D3 rewrite of the technical description |
+| R8 | Lost context after compaction or container reset | High | Medium | Auto-summary only | Memory files + PreCompact/SessionStart hooks |
+| R9 | Over-privileged subagents (no `tools:` means all tools, including MCP) | Medium | High | — | Explicit `tools:` allowlist per agent |
+| R10 | Dependency supply-chain risk on new packages | Low | Medium | Auto-mode allows well-known installs | "Why + is it free" rule; lockfile review; optional `npm audit` in security skill |
+
+**Note on the managed Stop hook:** it asks Claude to commit and push untracked work at the end of every turn. Under autonomy B, commit/push needs your approval, and **your instruction takes precedence over the hook**. Claude will report pending changes instead of pushing them. The hook cannot be edited (managed file).
+
+## 8c. Recommended improvements for autonomy level B
+
+Autonomy B means acting independently on analysis, code, tests, fixes and docs, while asking before architecture, database, security policy, paid, external, destructive, deploy, commit/push or global changes. To make that **safe and dependable**:
+
+1. **Encode the approval boundary deterministically.** Make `git commit`, `git push`, `execute_sql`, `apply_migration` and deploy commands `ask`. Make paid and destructive tools `deny`. Allow only read-only commands. Then the boundary does not depend on Claude remembering a rule.
+2. **Give Claude real feedback loops** so it can act independently: lint, format, unit tests, build, and a local Postgres with `rls-test.sql`. Without them, "fix ordinary errors" is guesswork.
+3. **Add an independent reviewer** (read-only subagent) and require it before asking you to approve a commit.
+4. **Durable memory** (decisions, session state, log) so work continues across sessions without re-explaining.
+5. **A standard approval request format:** a short Mongolian summary of what will change, why, risk, and how to undo it. This lets you approve quickly and safely.
+6. **Narrow the tool surface:** deny the unneeded connectors (D5), and keep Supabase read-only by default (D4).
+7. **Self-protection:** Claude cannot change its own permissions or hooks without your approval.
 
 ## 9. Current limitations and missing capabilities
 

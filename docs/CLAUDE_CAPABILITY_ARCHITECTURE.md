@@ -2,6 +2,8 @@
 
 - **Stage:** 1 of 3 (design only, nothing here is installed yet)
 - **Inputs:** `docs/CLAUDE_CAPABILITY_AUDIT.md`
+- **Autonomy level:** B, semi-autonomous (section 2a)
+- **Approved decisions:** D1–D5 (see roadmap)
 - **Design principles:**
   1. **Durable means in the repo.** The cloud container is wiped after each session.
   2. **Deterministic controls beat instructions.** Safety is enforced by hooks and permission rules. Prose rules are not relied on for it.
@@ -58,6 +60,29 @@ docs/
     GLOSSARY.md                   # domain terms mn/en
   CLAUDE_CAPABILITY_*.md
 ```
+
+## 2a. Autonomy level B: control mapping
+
+Each autonomy rule maps to a deterministic control. Prose rules in `.claude/rules/30-workflow.md` explain the controls; they do not replace them.
+
+| Autonomy B rule | Mode | Enforcement |
+|---|---|---|
+| Analyse, plan, inspect the project | Autonomous | `allow`: Read/Grep/Glob, `git status/diff/log/show`, `ls`, `rg` |
+| Write and modify application code in scope | Autonomous | Edit/Write allowed inside the repo; `guard-files` blocks protected paths |
+| Run tests, lint, typecheck, security checks | Autonomous | `allow`: `npm run lint/test/build/typecheck`, `psql` to **localhost** only, read-only scanners |
+| Fix ordinary implementation errors, improve docs | Autonomous | as above |
+| Use approved skills and subagents | Autonomous | Agents carry explicit `tools:` allowlists |
+| Significant architecture change | **Ask** | Workflow rule: write a plan + ADR draft, then request approval (no deterministic hook can detect "significant") |
+| Database architecture / data ownership change | **Ask** | `guard-files`: `supabase/schema.sql` and `supabase/migrations/**` writes → `ask`; MCP `execute_sql`/`apply_migration` → `ask` |
+| Permission or security policy change | **Ask** | `guard-files`: `.claude/settings*.json`, `.claude/hooks/**`, `.mcp.json`, `.github/workflows/**` → `ask` |
+| Paid tools or services | **Deny** | Supabase `create_project` etc. denied; Vercel, ElevenLabs, Slack, Higgsfield denied (D5); `guard-mcp` blocks `buy_*`/`purchase*` names |
+| Connect external accounts or services | **Ask** | `.mcp.json` protected; `claude mcp add` → `ask`; environment changes already require approval (harness) |
+| Destructive operations | **Deny or ask** | `guard-bash` deny-list; `git reset --hard`, `git clean -fd`, `rm -r` outside scratch → `ask` |
+| Public deployment | **Ask** | `.github/workflows/deploy.yml` protected; `gh workflow run`, `npm run deploy`, `vercel`, `netlify` → `ask` |
+| Commit or push | **Ask** | `ask`: `Bash(git commit*)`, `Bash(git push*)`; force-push denied |
+| Global Claude settings / unrelated projects | **Deny** | `guard-bash` + `guard-files` block writes outside the repo root and scratchpad, including `~/.claude/**` |
+
+**Approval request format** (Mongolian, for the user): *What* will change, *why*, *risk* (low/medium/high), *how to undo*, and *what to check after*.
 
 ## A. Persistent project memory and development instructions
 
@@ -124,7 +149,7 @@ All hooks are small POSIX/bash scripts in `.claude/hooks/`, committed and review
 
 Permission rules (`.claude/settings.json`) back up the hooks with a second deterministic layer:
 - `deny`: `Read(./.env*)`, `Read(~/.ssh/**)`, `Read(~/.aws/**)`, `Bash(git push --force*)`, `Bash(sudo *)`, the Supabase destructive tools.
-- `ask`: `Bash(git push*)`, `mcp__Supabase__execute_sql`, `mcp__Supabase__apply_migration`.
+- `ask`: `Bash(git commit*)`, `Bash(git push*)`, `mcp__Supabase__execute_sql`, `mcp__Supabase__apply_migration`, writes to `supabase/schema.sql` and `supabase/migrations/**`.
 - `allow`: only read-only, low-risk commands (`git status/diff/log`, `npm run lint/test/build`, `rg`, `ls`).
 - **Nothing dangerous is auto-approved.**
 
