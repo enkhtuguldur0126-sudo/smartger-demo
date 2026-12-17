@@ -3,7 +3,7 @@
 | Stage | Scope | Status |
 |---|---|---|
 | 1 | Audit + capability architecture (updated for autonomy B) | **Done, awaiting approval** |
-| 2 | CLAUDE.md, project rules, skills, subagents, memory files | Decisions D1–D5 approved. **Not started.** Waiting for go-ahead after this Stage 1 update. |
+| 2 | CLAUDE.md, project rules, skills, subagents, memory files | **P1–P4 done (uncommitted, awaiting review).** P5/P6 (subagents, skills) deferred: scope to be decided with the owner. |
 | 3 | Hooks, permissions, MCP integrations, environment setup | After Stage 2 is reviewed |
 
 **Autonomy level:** B, semi-autonomous AI developer (decided 2026-12-16). See architecture §2a.
