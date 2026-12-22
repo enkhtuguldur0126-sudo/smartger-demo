@@ -22,24 +22,45 @@ export const db = {
   source: 'json' // 'json' эсвэл 'database'
 };
 
-// Өгөгдлийн сангаас зөвхөн нийтлэгдсэн (шалгагдсан) мөрийг уншина. Алдаа гарвал JSON хэвээр үлдэнэ.
-export async function loadData() {
+// Өгөгдлийн санг хамгийн ихдээ ингэж хүлээнэ. Үүнээс удвал JSON-оор нээнэ.
+export const LOAD_TIMEOUT_MS = 3000;
+
+async function fetchPublished(signal) {
   const { getClient } = await import('./backend.js');
   const client = await getClient();
-  if (!client) return db.source;
+  if (!client) return null;
+  const { TABLES } = await import('./rows.js');
+  const keys = Object.keys(TABLES);
+  const results = await Promise.all(
+    keys.map((k) => client.from(TABLES[k].table).select('*').eq('review_status', 'published').abortSignal(signal))
+  );
+  const failed = results.find((r) => r.error);
+  if (failed) throw failed.error;
+  if (results[keys.indexOf('projects')].data.length === 0) throw new Error('empty database');
+  return keys.map((k, i) => [k, results[i].data.map(TABLES[k].from)]);
+}
+
+// Өгөгдлийн сангаас зөвхөн нийтлэгдсэн (шалгагдсан) мөрийг уншина. Алдаа гарвал эсвэл удвал JSON хэвээр үлдэнэ.
+// Хугацаа хэтэрсний дараа ирсэн хариуг ашиглахгүй: нээлттэй хуудасны өгөгдөл дундаас нь солигдохгүй.
+export async function loadData(timeoutMs = LOAD_TIMEOUT_MS) {
+  const controller = new AbortController();
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error(`database timeout (${timeoutMs} ms)`));
+      controller.abort();
+    }, timeoutMs);
+  });
   try {
-    const { TABLES } = await import('./rows.js');
-    const keys = Object.keys(TABLES);
-    const results = await Promise.all(
-      keys.map((k) => client.from(TABLES[k].table).select('*').eq('review_status', 'published'))
-    );
-    const failed = results.find((r) => r.error);
-    if (failed) throw failed.error;
-    if (results[keys.indexOf('projects')].data.length === 0) throw new Error('empty database');
-    keys.forEach((k, i) => db[k].splice(0, db[k].length, ...results[i].data.map(TABLES[k].from)));
-    db.source = 'database';
+    const loaded = await Promise.race([fetchPublished(controller.signal), timeout]);
+    if (loaded) {
+      loaded.forEach(([k, rows]) => db[k].splice(0, db[k].length, ...rows));
+      db.source = 'database';
+    }
   } catch (e) {
     console.warn('Өгөгдлийн сан уншиж чадсангүй, JSON ашиглана:', e);
+  } finally {
+    clearTimeout(timer);
   }
   return db.source;
 }

@@ -1,7 +1,9 @@
+import { useEffect, useState } from 'react';
 import { useRoute } from './lib/router.js';
 import Header from './components/Header.jsx';
 import DemoBanner from './components/DemoBanner.jsx';
 import Footer from './components/Footer.jsx';
+import { Loading } from './components/States.jsx';
 import Home from './pages/Home.jsx';
 import Project from './pages/Project.jsx';
 import Companies from './pages/Companies.jsx';
@@ -36,16 +38,20 @@ function Page({ parts }) {
   }
 }
 
-export default function App() {
+export default function App({ dataLoaded }) {
   const parts = useRoute();
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    dataLoaded.finally(() => setReady(true));
+  }, [dataLoaded]);
   return (
     <>
       <DemoBanner />
       <Header active={parts[0] || ''} />
       <main className="main">
-        <Page parts={parts} />
+        {ready ? <Page parts={parts} /> : <Loading />}
       </main>
-      <Footer />
+      {ready && <Footer />}
     </>
   );
 }
