@@ -23,4 +23,7 @@
 
 ## Бүтэц
 - `docs/BRIEF.md` ба энэ файл.
-- Код, өгөгдөл, орчуулгыг тусдаа хавтсанд (бүтцийг төлөвлөгөөндөө санал болго).
+- v2-ийн загвар, бизнес модель: `docs/superpowers/specs/2026-12-23-smartger-v2-design.md`. BRIEF-тэй зөрвөл энэ баримт давуу.
+- `src/data` өгөгдөл, `src/i18n` бичвэр, `src/lib` дүрэм, `src/components`, `src/views` хуудас, `src/styles/app.css` өнгө ба хэлбэр. Дэлгэрэнгүй README-д.
+- Харагдах гол дүрэм: дүүрсэн = нотлогдсон, тасархай хүрээ = зөвхөн хэлсэн.
+- Өөрчлөлт бүрийн дараа `npm test`, `npm run build`, `node --test tests/e2e/site.test.mjs`.
