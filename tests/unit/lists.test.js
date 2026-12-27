@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getProjects } from '../../src/data/index.js';
-import { applyFilters, legacyPath, parseSelection, byHandover } from '../../src/lib/lists.js';
+import { applyFilters, legacyPath, parseSelection, toggleSelection, byHandover } from '../../src/lib/lists.js';
 import { parseRoute, allRoutes } from '../../src/routes.js';
 
 const ps = getProjects(), slugs = (r) => r.map((p) => p.slug), all = slugs(ps);
@@ -38,4 +38,11 @@ test('routes', () => {
   assert.equal(parseRoute('/compare').view, 'compare');
   assert.equal(parseRoute('/projects/nope/').view, 'notfound');
   assert.equal(parseRoute('/').view, 'home');
+});
+
+test('shortlist: adds, removes, stops at three without dropping a choice', () => {
+  assert.deepEqual(toggleSelection([], 'a'), { list: ['a'], full: false });
+  assert.deepEqual(toggleSelection(['a', 'b'], 'a'), { list: ['b'], full: false });
+  assert.deepEqual(toggleSelection(['a', 'b', 'c'], 'd'), { list: ['a', 'b', 'c'], full: true });
+  assert.deepEqual(toggleSelection(['a', 'b', 'c'], 'c'), { list: ['a', 'b'], full: false });
 });

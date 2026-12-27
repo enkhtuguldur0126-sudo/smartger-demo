@@ -26,3 +26,8 @@ export function parseSelection(param, all) {
   for (const s of all) if (out.length < 2 && !out.includes(s)) out.push(s);
   return out;
 }
+/** Харьцуулах жагсаалтад нэмж хасна. Гурваас хэтрэхэд сонгосныг нь чимээгүй хасахгүй, full гэж мэдэгдэнэ. */
+export function toggleSelection(list, slug) {
+  if (list.includes(slug)) return { list: list.filter((s) => s !== slug), full: false };
+  return list.length < 3 ? { list: [...list, slug], full: false } : { list, full: true };
+}

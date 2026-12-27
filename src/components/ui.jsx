@@ -47,6 +47,17 @@ export function Fact({ p, k, label, note }) {
   const { l, d } = useL(), f = readFact(p, k, l, d);
   return <Plate label={label} {...f} note={note ? f.note : undefined} />;
 }
+/** Утсанд: дөрвөн мэдээлэл нэг мөрөнд. Төслүүд доош нэг баганаар таарч, хооронд нь харьцуулахад амар. */
+export function Strip({ p }) {
+  const { l, d } = useL();
+  return (
+    <div className="sp">{KEYS.map((k) => {
+      const f = readFact(p, k, l, d), raw = factOf(p, k);
+      const v = raw.state ? f.value : k === 'price' ? t(d.fact.millions, { n: raw.value.toFixed(2) }) : k === 'progress' && raw.value && p.status !== 'done' ? `${raw.value}%` : f.value;
+      return <div key={k} className={`p ${f.level}`}><span className="lb">{k === 'price' ? d.home.allPrices : d.fact[k]}</span><span className="v">{v}</span></div>;
+    })}</div>
+  );
+}
 export function Evidence({ p }) {
   const { d } = useL(), n = provenCount(p), lv = (k) => level(factOf(p, k));
   return (
@@ -73,9 +84,9 @@ export const checkedOf = (p) => (p.progress.source === 'company' ? 0 : 100);
 export const floorsLabel = (p, d, at = (b) => b.percent) =>
   p.blocks.map((b) => t(d.building.floors, { name: b.name, built: builtFloors(b.floors, at(b)), of: b.floors })).join(', ');
 
-export function Select({ label, options, value, onChange, on, id }) {
+export function Select({ label, options, value, onChange, on, id, swap }) {
   return (
-    <span className="sel">
+    <span className="sel" data-swap={swap}>
       <select id={id} aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={on ? 'on' : undefined}>
         {options.map(([v, text, off]) => <option key={v} value={v} disabled={off}>{text}</option>)}
       </select>
