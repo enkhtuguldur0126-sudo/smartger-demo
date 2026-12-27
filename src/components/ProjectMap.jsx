@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { t } from '../i18n/index.js';
 import { useL } from './ui.jsx';
 
 /** Leaflet-ийг зөвхөн газрын зураг нээхэд татна. Ажиллахгүй бол жагсаалт хэвээр. */
@@ -11,7 +10,7 @@ export default function ProjectMap({ projects }) {
     Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')]).then(([m]) => {
       if (!live) return;
       const L = m.default ?? m;
-      map.current = L.map(box.current, { scrollWheelZoom: false, zoomSnap: 0.25 }).setView([47.92, 106.94], 11);
+      map.current = L.map(box.current, { scrollWheelZoom: false, dragging: !L.Browser.mobile, zoomSnap: 0.25 }).setView([47.92, 106.94], 11);
       map.current.attributionControl.setPrefix(false);
       let got = false;
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' })
@@ -33,7 +32,7 @@ export default function ProjectMap({ projects }) {
   return (
     <div className="map">
       <div ref={box} className="mapbox" role="region" aria-label={d.home.map} />
-      <p className="mut sm" role="status">{state === 'loading' ? d.home.mapLoading : state === 'fail' ? d.home.mapFail : t(d.home.mapNote, {})}</p>
+      <p className="mut sm" role="status">{state === 'loading' ? d.home.mapLoading : state === 'fail' ? d.home.mapFail : `${d.home.mapNote}${matchMedia('(pointer: coarse)').matches ? ` ${d.home.mapTouch}` : ''}`}</p>
     </div>
   );
 }

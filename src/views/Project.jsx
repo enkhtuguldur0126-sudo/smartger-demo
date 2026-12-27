@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { PromiseTrack } from '../components/Dates.jsx';
+import Share from '../components/Share.jsx';
 import { DemoDialog, Fact, Plate, Select, Tower, checkedOf, floorsLabel, readFact, useL } from '../components/ui.jsx';
 import { getCompany, getProject, pastProjects, visitDays } from '../data/index.js';
 import { t } from '../i18n/index.js';
 import { fmtArea, fmtDate, fmtPerM2, fmtPrice } from '../lib/format.js';
+import { SHORTLIST, useSaved } from '../lib/saved.js';
 import { KEYS, builtFloors, factOf, historySummary, lateBy, level, missingProof } from '../lib/rules.js';
 
 /** Барилга өөрөө график: огноо бүр эхний блокийн хүрсэн өндөрт зогсоно. */
@@ -69,18 +71,22 @@ export default function Project({ slug }) {
     const io = new IntersectionObserver(([e]) => setDock(!e.isIntersecting && e.boundingClientRect.top < 0));
     io.observe(cta.current); return () => io.disconnect();
   }, []);
+  const [list, save] = useSaved(SHORTLIST), [asked, setAsked] = useSaved(`smartger-asked-${slug}`), QS = ['q1', 'q2', 'q3', 'q5', 'q6', 'q7', 'q4'];
+  const pair = list.includes(slug) ? list : list.length < 3 ? [...list, slug] : [slug];
+  const need = missingProof(p).map((k) => d.fact[k]).join(', '), tick = (q) => setAsked(asked.includes(q) ? asked.filter((a) => a !== q) : [...asked, q]);
   const free = p.units.reduce((n, u) => n + u.available, 0), all = p.totalUnits.value, ph2 = p.phases[1], block2 = p.blocks.find((b) => b.phase === 2);
   const status = (u) => (u.available ? t(x.nFree, { n: u.available }) : { reserved: x.reserved, sold: x.soldOne, not_on_sale: x.notOnSale }[u.status]);
   const plain = (f, v) => ({ value: v, source: `${d.fact[f.source]}, ${fmtDate(f.date)}`, level: level(f) });
   const past = pastProjects(p);
   return (
     <div className="pj">
+      <div className="w top"><a href={href('/')}>{d.site.projects}</a><Share title={tr(p.name)} label={d.share.label} /></div>
       <div className="w proj">
         <Elevation p={p} />
         <div className="info">
           <h1>{tr(p.name)}</h1><p className="mut">{tr(getCompany(p.companyId).name)}, {tr(p.district.name)}</p>
           <div className="fl">{KEYS.map((k) => <Fact key={k} p={p} k={k} label={d.fact[k]} note />)}</div>
-          <div className="cta" ref={cta}><button className="btn" onClick={() => setVisit(true)}>{x.visit}</button><a className="b2" href={`${href('/compare/')}?p=${p.slug}`}>{x.compare}</a></div>
+          <div className="cta" ref={cta}><button className="btn" onClick={() => setVisit(true)}>{x.visit}</button><a className="b2" href={`${href('/compare/')}?p=${pair.join(',')}`} onClick={() => save(pair)}>{x.compare}</a></div>
         </div>
       </div>
       <div className="ground"><div className="w"><p className="note mut sm">
@@ -108,8 +114,9 @@ export default function Project({ slug }) {
         </div>
       </div>
       <section className="askb" id="ask"><div className="w">
-        <div><h2>{x.ask}</h2><p className="mut">{x.askLead}</p><p className="need"><span className="mut">{x.proof}</span><b>{missingProof(p).map((k) => d.fact[k]).join(', ')}</b></p></div>
-        <div>{['q1', 'q2', 'q3', 'q4'].map((q) => <label className="q" key={q}><input type="checkbox" /><span>{x[q]}</span></label>)}</div>
+        <div><h2>{x.ask}</h2><p className="mut">{x.askLead}</p><p className="need"><span className="mut">{x.proof}</span><b>{need}</b></p>
+          <Share className="b2" label={x.sendQs} title={tr(p.name)} text={[tr(p.name), `${x.proof}: ${need}`, ...QS.map((q, i) => `${i + 1}. ${x[q]}`)].join('\n')} /></div>
+        <div>{QS.map((q) => <label className="q" key={q}><input type="checkbox" checked={asked.includes(q)} onChange={() => tick(q)} /><span>{x[q]}</span></label>)}<p className="mut sm cnt" role="status">{asked.length > 0 && `${t(x.asked, { all: QS.length, n: asked.length })}. `}{x.saved}</p></div>
       </div></section>
       <div className={`dock${dock ? ' on' : ''}`}><span><b>{price.value}</b><span className="mut sm">{p.status === 'done' ? d.fact.handedOver : d.fact.handover} {fmtDate(factOf(p, 'handover').value)}</span></span><button className="btn" onClick={() => setVisit(true)}>{x.visit}</button></div>
       <Visit p={p} open={visit} onClose={() => setVisit(false)} />

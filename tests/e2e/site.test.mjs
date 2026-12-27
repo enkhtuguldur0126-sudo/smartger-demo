@@ -39,7 +39,7 @@ for (const w of [360, 390, 768, 1024, 1280]) test(`no sideways scroll, clipped t
     const p = await open(path, { w, h: 800 });
     const r = await p.evaluate(() => ({
       wide: document.documentElement.scrollWidth, demo: /зохиомол|fictional/.test(document.querySelector('.demo').innerText), lang: document.documentElement.lang,
-      cut: [...document.querySelectorAll('.p,.btn,.b2,.yr a,td,.lv>*,.ev,.nx,h1,h2')].filter((e) => e.offsetWidth && e.scrollWidth > e.clientWidth + 1).map((e) => `${e.className}:${e.innerText.slice(0, 40)}`)
+      cut: [...document.querySelectorAll('.p,.p .v,.p .lb,.tabs,.tray,.btn,.b2,.yr a,td,.lv>*,.ev,.nx,h1,h2')].filter((e) => e.offsetWidth && e.scrollWidth > e.clientWidth + 1).map((e) => `${e.className}:${e.innerText.slice(0, 40)}`)
     }));
     assert.ok(r.wide <= w, `${path} ${r.wide}`); assert.ok(r.demo, path); assert.equal(r.lang, path.startsWith('en/') ? 'en' : 'mn');
     assert.deepEqual(r.cut, [], path); await done(p);
@@ -51,10 +51,13 @@ test('price, date, permit, progress and button fit the first phone screen', asyn
     assert.ok(y <= 740, `${path} ${y}`); await done(p);
   }
 });
+test('price stays on one line next to its unit', async () => {
+  for (const w of [360, 390, 1280]) { const p = await open('projects/khavryn-tuyaa/', { w }); const h = await p.locator('.info .p').first().locator('.v').evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e.firstChild); return r.getClientRects().length; }); assert.equal(h, 1, `${w}`); await done(p); }
+});
 test('controls are at least 44px high', async () => {
   for (const path of PAGES) for (const w of [360, 1280]) {
     const p = await open(path, { w });
-    const small = await p.evaluate(() => [...document.querySelectorAll('button,select,header a,footer a,.jump a,h3 a,.b2,.btn,.q,.chk')].filter((e) => e.offsetHeight && e.offsetHeight < 44).map((e) => `${e.tagName}.${e.className} ${e.innerText.slice(0, 20)} ${e.offsetHeight}`));
+    const small = await p.evaluate(() => [...document.querySelectorAll('button,select,header a,footer a,.tabs a,.top a,.jump a,h3 a,.b2,.btn,.q,.chk')].filter((e) => e.offsetHeight && e.offsetHeight < 44).map((e) => `${e.tagName}.${e.className} ${e.innerText.slice(0, 20)} ${e.offsetHeight}`));
     assert.deepEqual(small, [], path); await done(p);
   }
 });
@@ -136,10 +139,34 @@ test('theme survives reload, and works when storage is blocked', async () => {
   p = await open('', { w: 1280 }); await p.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } })); await p.reload(); await p.click('.th');
   assert.equal(await p.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(7, 19, 39)'); await done(p);
 });
-test('phone menu closes with Escape and returns focus; language keeps the page', async () => {
-  const p = await open('how-it-works/'); await p.click('.menu'); assert.ok(await p.locator('#nav').isVisible()); await p.keyboard.press('Escape');
-  assert.ok(!(await p.locator('#nav').isVisible())); assert.ok(await p.evaluate(() => document.activeElement.classList.contains('menu')));
+test('phone menu is always visible, also without JavaScript; language keeps the page', async () => {
+  let p = await open('how-it-works/', { javaScriptEnabled: false }); await p.click('.tabs a:has-text("Харьцуулах")'); await p.waitForURL(/compare\/$/); await done(p);
+  p = await open('how-it-works/'); assert.equal(await p.locator('.tabs a').count(), 4); assert.match(await p.locator('.tabs [aria-current]').innerText(), /Шалгалт/);
   await p.click('.lang'); await p.waitForURL(/en\/how-it-works\/$/); await p.click('.lang'); await p.waitForURL(/smartger-demo\/how-it-works\/$/); await done(p);
+});
+test('choose projects in the list, compare them, keep them after reload', async () => {
+  const p = await open(); const add = (n) => p.locator(`.act .pick[aria-label$="${n}"]`).click();
+  await add('Хаврын Туяа'); await p.hover('.act .pick[aria-pressed=true]'); assert.equal(await p.locator('.act .pick[aria-pressed=true]').evaluate((e) => getComputedStyle(e).backgroundColor), 'rgb(11, 27, 51)', 'chosen stays readable on hover'); assert.match(await p.locator('.tray').innerText(), /Дахиад нэг/); assert.equal(await p.locator('.tray .btn').count(), 0);
+  await add('Сүмбэр 3'); await add('Сүмбэр 2'); assert.equal(await p.locator('.tabs b').innerText(), '3');
+  await add('Цэнхэр Хөндий'); assert.match(await p.locator('.tray').innerText(), /Гурваас олон/); assert.equal(await p.locator('.act .pick[aria-pressed=true]').count(), 3);
+  await p.reload(); assert.equal(await p.locator('.act .pick[aria-pressed=true]').count(), 3);
+  await p.click('.tray .btn'); await p.waitForURL(/p=khavryn-tuyaa,sumber-3,sumber-2/); await p.waitForFunction(() => document.querySelectorAll('.ch select').length === 3);
+  await p.goBack(); await p.click('.tray .txt'); assert.equal(await p.locator('.tray').count(), 0); await done(p);
+});
+test('phone list shows sources and dates on request', async () => {
+  const p = await open(), row = p.locator('.pr').nth(1); assert.ok(!(await row.locator('.fx').isVisible()));
+  await row.locator('.act .txt').click(); assert.match(await row.locator('.fx').innerText(), /Smartger шалгасан, 2026\.11\.10/); await done(p);
+});
+test('native phone sharing gets the project and its questions', async () => {
+  const p = await open('projects/khavryn-tuyaa/'); await p.evaluate(() => { navigator.share = async (x) => { window.shared = x; }; });
+  await p.click('.askb .b2'); const x = await p.evaluate(() => window.shared); assert.match(x.text, /барьцаанд/); assert.match(x.url, /projects\/khavryn-tuyaa\/$/); await done(p);
+});
+test('question ticks stay on the device; questions can be copied', async () => {
+  const p = await open('projects/khavryn-tuyaa/', { permissions: ['clipboard-read', 'clipboard-write'] });
+  await p.evaluate(() => { navigator.share = undefined; }); await p.locator('.q input').nth(3).check(); assert.match(await p.locator('.cnt').innerText(), /7 асуултаас 1-ийг/);
+  await p.click('.askb .b2'); await p.waitForFunction(() => /Хууллаа/.test(document.querySelector('.askb .b2').innerText));
+  const c = await p.evaluate(() => navigator.clipboard.readText()); assert.match(c, /Үнэ, Хугацаа[\s\S]*7\. [\s\S]*projects\/khavryn-tuyaa\/$/);
+  await p.reload(); assert.ok(await p.locator('.q input').nth(3).isChecked()); await done(p);
 });
 test('unknown address offers a way home', async () => {
   const p = await open('nope/deep/x'); await p.click('.nf .btn'); await p.waitForURL(B); p.problems = p.problems.filter((x) => !/404/.test(x)); await done(p);
