@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// base: './' нь GitHub Pages-ийн дэд хавтсанд ч ажиллуулна.
-export default defineConfig({
+// Хуудас бүр өөрийн хаягтай тул GitHub Pages-ийн бүтэн замыг өгнө. Өөр газар байршуулбал BASE_PATH-ыг солино.
+export default defineConfig(({ isPreview }) => ({
   plugins: [react()],
-  base: './'
-});
+  base: process.env.BASE_PATH ?? '/smartger-demo/',
+  appType: isPreview ? 'mpa' : 'spa'
+}));

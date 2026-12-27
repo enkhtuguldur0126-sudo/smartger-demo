@@ -1,0 +1,639 @@
+[
+ {
+  "slug": "khavryn-tuyaa",
+  "legacyId": "p-khavryn-tuyaa",
+  "name": {
+   "mn": "Хаврын Туяа хотхон",
+   "en": "Khavryn Tuyaa Residence"
+  },
+  "short": {
+   "mn": "Хаврын Туяа",
+   "en": "Khavryn Tuyaa"
+  },
+  "companyId": "c-sumber",
+  "district": {
+   "id": "bayanzurkh",
+   "name": {
+    "mn": "Баянзүрх",
+    "en": "Bayanzurkh"
+   }
+  },
+  "coords": [
+   47.9135,
+   106.962
+  ],
+  "status": "building",
+  "lastUpdate": "2026-11-01",
+  "price": {
+   "value": 4.85,
+   "source": "company",
+   "date": "2026-11-01"
+  },
+  "permit": {
+   "value": true,
+   "source": "document",
+   "date": "2025-02-20"
+  },
+  "escrow": {
+   "value": true,
+   "source": "document",
+   "date": "2025-03-01"
+  },
+  "totalUnits": {
+   "value": 312,
+   "source": "document",
+   "date": "2025-03-15"
+  },
+  "progress": {
+   "value": 62,
+   "source": "smartger",
+   "date": "2026-11-10"
+  },
+  "phases": [
+   {
+    "number": 1,
+    "promised": {
+     "value": "2027-06",
+     "source": "company",
+     "date": "2025-03-15"
+    },
+    "current": {
+     "value": "2027-06",
+     "source": "company",
+     "date": "2026-11-10"
+    }
+   },
+   {
+    "number": 2,
+    "promised": {
+     "value": "2028-03",
+     "source": "company",
+     "date": "2025-03-15"
+    },
+    "current": {
+     "value": "2028-03",
+     "source": "company",
+     "date": "2026-11-10"
+    }
+   }
+  ],
+  "blocks": [
+   {
+    "name": "A",
+    "phase": 1,
+    "floors": 16,
+    "ratio": 1,
+    "percent": 62
+   },
+   {
+    "name": "B",
+    "phase": 1,
+    "floors": 12,
+    "ratio": 1.25,
+    "percent": 62
+   },
+   {
+    "name": "C",
+    "phase": 2,
+    "floors": 16,
+    "ratio": 1,
+    "percent": 0
+   }
+  ],
+  "milestones": [
+   {
+    "date": "2025-06-01",
+    "percent": 0,
+    "source": "smartger"
+   },
+   {
+    "date": "2026-03-15",
+    "percent": 35,
+    "source": "smartger"
+   },
+   {
+    "date": "2026-11-10",
+    "percent": 62,
+    "source": "smartger"
+   }
+  ],
+  "units": [
+   {
+    "rooms": 1,
+    "area": 38,
+    "block": "B",
+    "price": {
+     "value": 192000000,
+     "source": "company",
+     "date": "2026-11-01"
+    },
+    "status": "reserved",
+    "available": 0
+   },
+   {
+    "rooms": 2,
+    "area": 58.4,
+    "block": "A",
+    "price": {
+     "value": 290000000,
+     "source": "company",
+     "date": "2026-11-01"
+    },
+    "status": "available",
+    "available": 22
+   },
+   {
+    "rooms": 3,
+    "area": 82.1,
+    "block": "A",
+    "price": {
+     "value": 398000000,
+     "source": "company",
+     "date": "2026-11-01"
+    },
+    "status": "available",
+    "available": 9
+   },
+   {
+    "rooms": 3,
+    "area": 86.5,
+    "block": "C",
+    "price": {
+     "value": 420000000,
+     "source": "company",
+     "date": "2026-11-01"
+    },
+    "status": "available",
+    "available": 31
+   }
+  ],
+  "prices": [
+   {
+    "value": 4.5,
+    "source": "company",
+    "date": "2025-03-15"
+   },
+   {
+    "value": 4.7,
+    "source": "company",
+    "date": "2025-09-01"
+   },
+   {
+    "value": 4.85,
+    "source": "company",
+    "date": "2026-11-01"
+   }
+  ],
+  "amenities": [
+   {
+    "label": {
+     "mn": "Цэцэрлэг",
+     "en": "Kindergarten"
+    },
+    "fact": {
+     "value": {
+      "mn": "Төлөвлөсөн",
+      "en": "Planned"
+     },
+     "source": "document",
+     "date": "2025-03-15"
+    }
+   },
+   {
+    "label": {
+     "mn": "Газар доорх зогсоол",
+     "en": "Underground parking"
+    },
+    "fact": {
+     "value": {
+      "mn": "220 машин",
+      "en": "220 cars"
+     },
+     "source": "company",
+     "date": "2025-03-15"
+    }
+   }
+  ]
+ },
+ {
+  "slug": "tsenkher-khundii",
+  "legacyId": "p-tsenkher-khundii",
+  "name": {
+   "mn": "Цэнхэр Хөндий хотхон",
+   "en": "Tsenkher Khundii Residence"
+  },
+  "short": {
+   "mn": "Цэнхэр Хөндий",
+   "en": "Tsenkher Khundii"
+  },
+  "companyId": "c-khangai",
+  "district": {
+   "id": "khan-uul",
+   "name": {
+    "mn": "Хан-Уул",
+    "en": "Khan-Uul"
+   }
+  },
+  "coords": [
+   47.8885,
+   106.893
+  ],
+  "status": "building",
+  "lastUpdate": "2026-08-20",
+  "price": {
+   "state": "not_published"
+  },
+  "permit": {
+   "value": true,
+   "source": "company",
+   "date": "2024-07-10"
+  },
+  "escrow": {
+   "state": "not_found",
+   "searchedOn": "2026-08-20"
+  },
+  "totalUnits": {
+   "value": 186,
+   "source": "company",
+   "date": "2024-09-01"
+  },
+  "progress": {
+   "value": 40,
+   "source": "company",
+   "date": "2026-08-20"
+  },
+  "phases": [
+   {
+    "number": 1,
+    "promised": {
+     "value": "2026-10",
+     "source": "company",
+     "date": "2024-09-01"
+    },
+    "current": {
+     "value": "2027-05",
+     "source": "estimate",
+     "date": "2026-08-20"
+    }
+   },
+   {
+    "number": 2,
+    "promised": {
+     "value": "2027-09",
+     "source": "company",
+     "date": "2024-09-01"
+    },
+    "current": {
+     "state": "not_found",
+     "searchedOn": "2026-08-20"
+    }
+   }
+  ],
+  "blocks": [
+   {
+    "name": "1",
+    "phase": 1,
+    "floors": 12,
+    "ratio": 1.1,
+    "percent": 40
+   },
+   {
+    "name": "2",
+    "phase": 2,
+    "floors": 12,
+    "ratio": 1.1,
+    "percent": 0
+   }
+  ],
+  "milestones": [
+   {
+    "date": "2026-08-20",
+    "percent": 40,
+    "source": "company"
+   }
+  ],
+  "units": [
+   {
+    "rooms": 2,
+    "area": 61,
+    "block": "1",
+    "price": {
+     "state": "not_published"
+    },
+    "status": "available",
+    "available": 6
+   },
+   {
+    "rooms": 3,
+    "area": 79,
+    "block": "2",
+    "price": {
+     "state": "not_published"
+    },
+    "status": "available",
+    "available": 14
+   }
+  ],
+  "prices": [
+   {
+    "value": 4.1,
+    "source": "company",
+    "date": "2024-09-01"
+   }
+  ],
+  "amenities": [
+   {
+    "label": {
+     "mn": "Газар доорх зогсоол",
+     "en": "Underground parking"
+    },
+    "fact": {
+     "value": {
+      "mn": "Төлөвлөсөн",
+      "en": "Planned"
+     },
+     "source": "company",
+     "date": "2024-09-01"
+    }
+   }
+  ]
+ },
+ {
+  "slug": "khukh-narsan-denj",
+  "legacyId": "p-khukh-narsan-denj",
+  "name": {
+   "mn": "Хөх Нарсан Дэнж хотхон",
+   "en": "Khukh Narsan Denj Residence"
+  },
+  "short": {
+   "mn": "Хөх Нарсан Дэнж",
+   "en": "Khukh Narsan Denj"
+  },
+  "companyId": "c-mungun",
+  "district": {
+   "id": "sukhbaatar",
+   "name": {
+    "mn": "Сүхбаатар",
+    "en": "Sukhbaatar"
+   }
+  },
+  "coords": [
+   47.939,
+   106.9185
+  ],
+  "status": "planning",
+  "lastUpdate": "2026-10-05",
+  "price": {
+   "state": "not_published"
+  },
+  "permit": {
+   "state": "not_found",
+   "searchedOn": "2026-10-05"
+  },
+  "escrow": {
+   "state": "not_found",
+   "searchedOn": "2026-10-05"
+  },
+  "totalUnits": {
+   "value": 140,
+   "source": "company",
+   "date": "2026-09-15"
+  },
+  "progress": {
+   "value": 0,
+   "source": "company",
+   "date": "2026-10-05"
+  },
+  "phases": [
+   {
+    "number": 1,
+    "promised": {
+     "value": "2029-09",
+     "source": "company",
+     "date": "2026-09-15"
+    },
+    "current": {
+     "value": "2029-09",
+     "source": "company",
+     "date": "2026-09-15"
+    }
+   }
+  ],
+  "blocks": [
+   {
+    "name": "A",
+    "phase": 1,
+    "floors": 14,
+    "ratio": 1.3,
+    "percent": 0
+   }
+  ],
+  "milestones": [],
+  "units": [
+   {
+    "rooms": 2,
+    "area": 55,
+    "block": "A",
+    "price": {
+     "state": "not_published"
+    },
+    "status": "not_on_sale",
+    "available": 0
+   }
+  ],
+  "prices": [],
+  "amenities": [
+   {
+    "label": {
+     "mn": "Ногоон байгууламж",
+     "en": "Green space"
+    },
+    "fact": {
+     "value": {
+      "mn": "2,500 м², төлөвлөсөн",
+      "en": "2,500 m², planned"
+     },
+     "source": "company",
+     "date": "2026-09-15"
+    }
+   }
+  ]
+ },
+ {
+  "slug": "sumber-3",
+  "legacyId": "p-sumber-3",
+  "name": {
+   "mn": "Сүмбэр 3 хотхон",
+   "en": "Sumber 3 Residence"
+  },
+  "short": {
+   "mn": "Сүмбэр 3",
+   "en": "Sumber 3"
+  },
+  "companyId": "c-sumber",
+  "district": {
+   "id": "bayanzurkh",
+   "name": {
+    "mn": "Баянзүрх",
+    "en": "Bayanzurkh"
+   }
+  },
+  "coords": [
+   47.9265,
+   106.998
+  ],
+  "status": "done",
+  "lastUpdate": "2026-11-02",
+  "price": {
+   "value": 4.8,
+   "source": "company",
+   "date": "2026-11-02"
+  },
+  "permit": {
+   "value": true,
+   "source": "document",
+   "date": "2022-04-12"
+  },
+  "escrow": {
+   "state": "not_found",
+   "searchedOn": "2026-11-02"
+  },
+  "totalUnits": {
+   "value": 104,
+   "source": "document",
+   "date": "2024-06-30"
+  },
+  "progress": {
+   "value": 100,
+   "source": "smartger",
+   "date": "2024-06-30"
+  },
+  "phases": [
+   {
+    "number": 1,
+    "promised": {
+     "value": "2024-06",
+     "source": "document",
+     "date": "2024-06-30"
+    },
+    "current": {
+     "value": "2024-06",
+     "source": "document",
+     "date": "2024-06-30"
+    }
+   }
+  ],
+  "blocks": [
+   {
+    "name": "A",
+    "phase": 1,
+    "floors": 12,
+    "ratio": 1.2,
+    "percent": 100
+   }
+  ],
+  "milestones": [],
+  "units": [
+   {
+    "rooms": 2,
+    "area": 56,
+    "block": "A",
+    "price": {
+     "value": 268800000,
+     "source": "company",
+     "date": "2026-11-02"
+    },
+    "status": "available",
+    "available": 4
+   }
+  ],
+  "prices": [],
+  "amenities": []
+ },
+ {
+  "slug": "sumber-2",
+  "legacyId": "p-sumber-2",
+  "name": {
+   "mn": "Сүмбэр 2 хотхон",
+   "en": "Sumber 2 Residence"
+  },
+  "short": {
+   "mn": "Сүмбэр 2",
+   "en": "Sumber 2"
+  },
+  "companyId": "c-sumber",
+  "district": {
+   "id": "chingeltei",
+   "name": {
+    "mn": "Чингэлтэй",
+    "en": "Chingeltei"
+   }
+  },
+  "coords": [
+   47.931,
+   106.893
+  ],
+  "status": "done",
+  "lastUpdate": "2026-10-20",
+  "price": {
+   "state": "not_published"
+  },
+  "permit": {
+   "state": "not_found",
+   "searchedOn": "2026-10-20"
+  },
+  "escrow": {
+   "state": "not_found",
+   "searchedOn": "2026-10-20"
+  },
+  "totalUnits": {
+   "value": 120,
+   "source": "document",
+   "date": "2021-11-30"
+  },
+  "progress": {
+   "value": 100,
+   "source": "document",
+   "date": "2021-11-30"
+  },
+  "phases": [
+   {
+    "number": 1,
+    "promised": {
+     "value": "2021-11",
+     "source": "document",
+     "date": "2021-11-30"
+    },
+    "current": {
+     "value": "2021-11",
+     "source": "document",
+     "date": "2021-11-30"
+    }
+   }
+  ],
+  "blocks": [
+   {
+    "name": "A",
+    "phase": 1,
+    "floors": 14,
+    "ratio": 1.1,
+    "percent": 100
+   }
+  ],
+  "milestones": [],
+  "units": [
+   {
+    "rooms": 2,
+    "area": 60,
+    "block": "A",
+    "price": {
+     "state": "not_published"
+    },
+    "status": "sold",
+    "available": 0
+   }
+  ],
+  "prices": [],
+  "amenities": []
+ }
+]

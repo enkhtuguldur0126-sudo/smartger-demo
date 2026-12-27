@@ -1,0 +1,40 @@
+{
+ "asOf": "2026-12-23",
+ "visitDays": [
+  {
+   "mn": "Бямба, 12.26",
+   "en": "Saturday, 26 Dec"
+  },
+  {
+   "mn": "Ням, 12.27",
+   "en": "Sunday, 27 Dec"
+  }
+ ],
+ "requests": [
+  {
+   "n": "0001",
+   "rooms": 2,
+   "block": "A",
+   "when": "12.26, 14:00"
+  },
+  {
+   "n": "0002",
+   "rooms": 3,
+   "block": "C",
+   "when": "12.27, 11:00"
+  },
+  {
+   "n": "0003",
+   "rooms": 2,
+   "block": "A",
+   "when": "12.28, 16:30"
+  }
+ ],
+ "question": {
+  "text": {
+   "mn": "Цэцэрлэгийн барилга аль ээлжид орох вэ?",
+   "en": "Which phase will the kindergarten be in?"
+  },
+  "date": "2026-11-12"
+ }
+}

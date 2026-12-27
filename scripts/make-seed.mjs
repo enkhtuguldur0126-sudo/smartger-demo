@@ -3,7 +3,7 @@
 // Бүх мөр is_fictional = true (зохиомол), review_status = 'published' гэж тэмдэглэгдэнэ.
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const read = (f) => JSON.parse(readFileSync(new URL(`../src/data/${f}.json`, import.meta.url), 'utf8'));
+const read = (f) => JSON.parse(readFileSync(new URL(`./seed-data/${f}.json`, import.meta.url), 'utf8'));
 const q = (v) => (v == null ? 'null' : `'${String(v).replace(/'/g, "''")}'`);
 const DQ = '$' + 'j' + '$';
 const j = (o) => `${DQ}${JSON.stringify(o)}${DQ}::jsonb`;
